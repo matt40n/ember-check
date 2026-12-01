@@ -48,11 +48,11 @@ export const JURISDICTIONS: Jurisdiction[] = [
     notes: 'Fire restrictions lifted Sep 30, 2026 at noon (press release Sep 29). With a valid CA Campfire Permit, open campfires and camp stoves are allowed again outside designated campgrounds. On Oct 1 the forest\'s alert for Order 08-26-08 was still posted, with a first line saying restrictions lift Sep 30.', verifiedOn: '2026-12-01',
   },
   {
-    id: 'usfs-modoc', pageFireHash: 'v6:wqyayv:n9', noticeUpdated: '2026-11-10', boundary: { source: 'usfs', match: 'Modoc National Forest' }, name: 'Modoc NF', agency: 'USFS', lat: 41.6, lng: -120.8, radiusKm: 65,
+    id: 'usfs-modoc', pageFireHash: 'v6:wqyayv:n9', noticeUpdated: '2026-11-30', boundary: { source: 'usfs', match: 'Modoc National Forest' }, name: 'Modoc NF', agency: 'USFS', lat: 41.6, lng: -120.8, radiusKm: 65,
     stage: 'none', campfiresDeveloped: 'allowed', campfiresDispersed: 'allowed_with_permit', stoves: 'allowed_with_permit', smoking: 'allowed',
     effective: '2026-09-27', expires: 'until_rescinded',
     sourceUrl: 'https://www.fs.usda.gov/r05/modoc/alerts/forest-fire-restrictions-2026',
-    notes: 'Fire restrictions (Order 09-26-01) lifted as of 12:01 a.m. Sep 27, 2026 (forest notice dated Sep 25). Campfires are allowed again outside developed campgrounds and recreation sites; a free CA Campfire Permit is still required. The page keeps the text of the old order below the notice.', verifiedOn: '2026-11-28',
+    notes: 'Fire restrictions (Order 09-26-01) lifted as of 12:01 a.m. Sep 27, 2026 (forest notice dated Sep 25). Campfires are allowed again outside developed campgrounds and recreation sites; a free CA Campfire Permit is still required. The page keeps the text of the old order below the notice.', verifiedOn: V,
   },
   {
     id: 'usfs-lassen', pageFireHash: 'v6:19vjjbr:vw', siteNotes: { 'Big Pine Campground': 'Closes for the season Oct 13, 2026 per the notice posted at the campground; nothing online carries a date (first-come, first-served, no Recreation.gov calendar).', 'Cave Campground': 'Closes for the season Oct 13, 2026 per the notice posted at the campground; nothing online carries a date (first-come, first-served, no Recreation.gov calendar).' }, siteDates: { 'Big Pine Campground': { closes: '2026-10-13', source: 'notice posted at the campground, late Sep 2026' }, 'Cave Campground': { closes: '2026-10-13', source: 'notice posted at the campground, late Sep 2026' } }, noticeUpdated: '2026-09-29', boundary: { source: 'usfs', match: 'Lassen National Forest' }, name: 'Lassen NF', agency: 'USFS', lat: 40.5, lng: -121.3, radiusKm: 50,
@@ -65,8 +65,8 @@ export const JURISDICTIONS: Jurisdiction[] = [
     id: 'usfs-plumas', pageFireHash: 'v6:5t9b9l:zs', noticeUpdated: '2026-11-02', boundary: { source: 'usfs', match: 'Plumas National Forest' }, name: 'Plumas NF', agency: 'USFS', lat: 39.9, lng: -120.9, radiusKm: 50,
     stage: 'none', campfiresDeveloped: 'allowed', campfiresDispersed: 'allowed_with_permit', stoves: 'allowed_with_permit', smoking: 'allowed',
     effective: '2026-11-02', expires: 'until_rescinded',
-    sourceUrl: 'https://www.fs.usda.gov/r05/plumas/alerts/stage-i-fire-restrictions-plumas-national-forest',
-    notes: 'Stage I order 05-11-26-04 ran "from 2:00 p.m. on September 4, 2026, through November 1, 2026" and expired on that date; no replacement order on the forest alerts page as of Nov 2. A free CA Campfire Permit is required for a campfire or stove outside developed recreation sites.', verifiedOn: '2026-11-26',
+    sourceUrl: 'https://www.fs.usda.gov/r05/plumas/alerts',
+    notes: 'Stage I order 05-11-26-04 ran "from 2:00 p.m. on September 4, 2026, through November 1, 2026" and expired on that date; the forest took its alert page down (now 404) and no replacement fire-restriction order is on the forest alerts index as of Dec 1. A free CA Campfire Permit is required for a campfire or stove outside developed recreation sites.', verifiedOn: V,
   },
   {
     id: 'usfs-tahoe', pageFireHash: 'v6:1k8qhpo:hy', noticeUpdated: '2026-10-27', boundary: { source: 'usfs', match: 'Tahoe National Forest' }, name: 'Tahoe NF', agency: 'USFS', lat: 39.4, lng: -120.6, radiusKm: 50,
