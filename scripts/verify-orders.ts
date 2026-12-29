@@ -27,10 +27,20 @@ const jsonOut = process.argv[process.argv.indexOf('--json') + 1]
 const writeJson = process.argv.includes('--json') && !!jsonOut
 const today = new Date().toISOString().slice(0, 10)
 const UA = 'ember-check/1.0 (campfire restriction map; personal use)'
+/**
+ * Hosts that answer non-browser user-agents with 403 (fs.usda.gov since about 2026-12-24; pages still up in a browser).
+ * An entry whose source is blocked there is SKIP, not FAIL: no issue, no routine run, verifiedOn left alone, until it
+ * is SKIP_DUE_DAYS old; then it turns WARN so a human reads the pages in a browser before the map greys it out at 14.
+ */
+const BOT_BLOCKED_HOSTS = ['www.fs.usda.gov', 'fs.usda.gov']
+const SKIP_DUE_DAYS = 10
+const botBlocked = new Set<string>()
 
 async function text(url: string, attempt = 0): Promise<string | null> {
   try {
     const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' }, redirect: 'follow', signal: AbortSignal.timeout(30_000) })
+    // A host that refuses bots outright won't change its mind in 45 s: note it and don't retry
+    if (r.status === 403 && BOT_BLOCKED_HOSTS.includes(new URL(url).hostname)) { botBlocked.add(url); return null }
     if (!r.ok) throw new Error(String(r.status))
     return (await r.text()).replace(/\s+/g, ' ')
   } catch {
@@ -126,7 +136,7 @@ function setField(src: string, id: string, field: string, value: string): string
   return src.replace(new RegExp(`(id: '${id}',)(${IN_ENTRY})(verifiedOn: )`), (_m, a: string, mid: string, c: string) => `${a} ${field}: '${value}',${mid.replace(new RegExp(`\\s*${field}: '[^']*',`), '')}${c}`)
 }
 
-const results: { id: string; name: string; status: 'PASS' | 'WARN' | 'FAIL'; notes: string[]; sourceUrl: string }[] = []
+const results: { id: string; name: string; status: 'PASS' | 'WARN' | 'FAIL' | 'SKIP'; notes: string[]; sourceUrl: string }[] = []
 /** Entries a human just edited reference V for verifiedOn; their old fingerprint is expected to differ and is simply replaced. */
 const srcNow = await Bun.file(new URL('../src/data/restrictions.ts', import.meta.url)).text()
 const handEdited = (id: string) => new RegExp(`id: '${id}',${IN_ENTRY}verifiedOn: V,`).test(srcNow)
@@ -134,10 +144,14 @@ const handEdited = (id: string) => new RegExp(`id: '${id}',${IN_ENTRY}verifiedOn
 // Every entry, boundary or not: radius-only units (CAL FIRE, state parks, a ranger district) still have a page to check
 for (const j of JURISDICTIONS) {
   const notes: string[] = []
-  let status: 'PASS' | 'WARN' | 'FAIL' = 'PASS'
+  let status: 'PASS' | 'WARN' | 'FAIL' | 'SKIP' = 'PASS'
 
   const page = await text(j.sourceUrl)
-  if (!page) {
+  if (!page && botBlocked.has(j.sourceUrl)) {
+    const ageDays = Math.floor((Date.parse(today) - Date.parse(j.verifiedOn)) / 86_400_000)
+    status = ageDays >= SKIP_DUE_DAYS ? 'WARN' : 'SKIP'
+    notes.push(`source host blocks the bot (403); last hand-checked ${j.verifiedOn} (${ageDays} d ago)${status === 'WARN' ? ': read the source and alerts index in a browser, then set verifiedOn: V' : ''}`)
+  } else if (!page) {
     status = 'FAIL'
     notes.push(`source page unreachable: ${j.sourceUrl}`)
   } else if (j.orderNumber && /\d{2}/.test(j.orderNumber) && !/\.pdf(\?|$)/i.test(j.sourceUrl)) {
@@ -271,7 +285,7 @@ for (const j of JURISDICTIONS) {
 }
 
 const passed = results.filter((r) => r.status === 'PASS').map((r) => r.id)
-console.log(`\n${passed.length} pass, ${results.filter((r) => r.status === 'WARN').length} warn, ${results.filter((r) => r.status === 'FAIL').length} fail`)
+console.log(`\n${passed.length} pass, ${results.filter((r) => r.status === 'WARN').length} warn, ${results.filter((r) => r.status === 'FAIL').length} fail, ${results.filter((r) => r.status === 'SKIP').length} skipped (host blocks bots)`)
 
 if (stamp && passed.length) {
   const path = new URL('../src/data/restrictions.ts', import.meta.url)

@@ -94,3 +94,7 @@ Use `verifiedOn: V` on the entries you edit; the next verify run accepts their n
 `bun run verify --rehash` rewrites every entry's `pageFireHash` and `statusHash` from the current pages (verifiedOn untouched). Do this only after reading the flagged pages.
 
 **Changing the fingerprint recipe** (what `fireSentences`/`fireTextHash` in `src/lib/fingerprint.ts` look at — `bun test` covers it): bump `FINGERPRINT_VERSION` in the same commit. Stored hashes from an older version are re-seeded silently; without the bump every entry warns on the next run (issue #6 was exactly that).
+
+## USFS pages the bot can't read (since Dec 2026)
+
+fs.usda.gov answers the bot's user-agent with 403, while a normal browser still gets the page. The verify script marks those entries SKIP: no issue and no routine run, and `verifiedOn` is left as it is. Ten days after an entry's `verifiedOn`, the SKIP becomes a WARN and an issue opens. Read each listed source page and the forest's alerts index in a browser, set `verifiedOn: V` on the entries that are still accurate, and push. That leaves four days before the map would show them as Unverified.
